@@ -640,6 +640,88 @@
         text-align: center;
         color: var(--ink);
       }
+      /* ============ QUESTION IMAGE ZOOM MODAL ============ */
+      #vocabImg {
+        cursor: zoom-in;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      #vocabImg:hover {
+        transform: scale(1.03);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      }
+
+      .img-zoom-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.88);
+        backdrop-filter: blur(8px);
+        z-index: 7000;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+      }
+      .img-zoom-modal.open {
+        display: flex;
+      }
+
+      .img-zoom-content {
+        position: relative;
+        max-width: 92vw;
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .img-zoom-content img {
+        max-width: 90vw;
+        max-height: 80vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 18px;
+        border: 4px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+        background: #0f172a;
+      }
+
+      .img-zoom-close {
+        position: absolute;
+        top: -16px;
+        right: -16px;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #ffffff;
+        font-size: 1.2rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(239, 68, 68, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          transform 0.15s ease,
+          filter 0.2s ease;
+      }
+      .img-zoom-close:hover {
+        transform: scale(1.08);
+        filter: brightness(1.08);
+      }
+
+      .img-zoom-caption {
+        color: #e2e8f0;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-align: center;
+      }
       .mode-badge {
         font-size: 0.75rem;
         text-transform: uppercase;
@@ -954,6 +1036,25 @@
     </style>
   </head>
   <body class="team-mode-on">
+    <!-- image modal -->
+    <div
+      class="img-zoom-modal"
+      id="imgZoomModal"
+      onclick="if (event.target === this) closeImageZoom();"
+    >
+      <div class="img-zoom-content">
+        <button
+          type="button"
+          class="img-zoom-close"
+          title="Close image"
+          onclick="closeImageZoom()"
+        >
+          ✕
+        </button>
+        <img id="zoomedVocabImg" src="" alt="Enlarged question image" />
+        <div class="img-zoom-caption" id="zoomedVocabCaption"></div>
+      </div>
+    </div>
     <div class="controls">
       <label>Slots <input type="number" id="slotCount" value="8" /></label>
       <label>Fill <input type="number" id="fillCount" value="8" /></label>
@@ -2205,6 +2306,58 @@
         };
         reader.readAsText(file);
       }
+      function openImageZoom() {
+        const srcImg = document.getElementById("vocabImg");
+        const zoomModal = document.getElementById("imgZoomModal");
+        const zoomImg = document.getElementById("zoomedVocabImg");
+        const zoomCaption = document.getElementById("zoomedVocabCaption");
+
+        if (!srcImg || !srcImg.src || srcImg.style.display === "none") return;
+
+        zoomImg.src = srcImg.src;
+        const currentItem =
+          typeof shuffledPool !== "undefined"
+            ? shuffledPool[currentWordIndex]
+            : null;
+        zoomCaption.innerText = currentItem
+          ? currentItem.japanese ||
+            currentItem.word ||
+            currentItem.question ||
+            ""
+          : "";
+
+        zoomModal.classList.add("open");
+      }
+
+      function closeImageZoom() {
+        const zoomModal = document.getElementById("imgZoomModal");
+        if (zoomModal) zoomModal.classList.remove("open");
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const vocabImg = document.getElementById("vocabImg");
+        if (vocabImg) {
+          vocabImg.addEventListener("click", openImageZoom);
+        }
+      });
+
+      // Capture-phase Escape handler so closing the enlarged image doesn't close the arena modal
+      document.addEventListener(
+        "keydown",
+        (e) => {
+          const zoomModal = document.getElementById("imgZoomModal");
+          if (
+            e.key === "Escape" &&
+            zoomModal &&
+            zoomModal.classList.contains("open")
+          ) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeImageZoom();
+          }
+        },
+        true,
+      );
     </script>
   </body>
 </html>
