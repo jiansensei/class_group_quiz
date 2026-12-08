@@ -1,0 +1,2210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Classroom Quiz Showdown</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@700;800&family=Poppins:wght@500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ============ DESIGN TOKENS & GROUP COLORS ============ */
+      :root {
+        --bg-1: #0f172a;
+        --bg-2: #1e1b4b;
+        --bg-3: #312e81;
+        --ink: #0f172a;
+        --ink-soft: #475569;
+        --surface: rgba(255, 255, 255, 0.92);
+        --line: rgba(15, 23, 42, 0.08);
+        --success: #10b981;
+        --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.25);
+        --shadow-lg: 0 25px 60px -20px rgba(15, 23, 42, 0.45);
+
+        /* Group Palette */
+        --g1-color: #ef4444; /* Red */
+        --g2-color: #3b82f6; /* Blue */
+        --g3-color: #10b981; /* Green */
+        --g4-color: #f59e0b; /* Yellow-Orange */
+        --g5-color: #a855f7; /* Purple */
+        --g6-color: #ec4899; /* Pink */
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        padding: 24px;
+        color: var(--ink);
+        background:
+          radial-gradient(
+            1200px 600px at 10% -10%,
+            rgba(251, 113, 133, 0.25),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 500px at 110% 10%,
+            rgba(59, 130, 246, 0.25),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 600px at 50% 120%,
+            rgba(16, 185, 129, 0.2),
+            transparent 60%
+          ),
+          linear-gradient(135deg, var(--bg-1), var(--bg-2) 50%, var(--bg-3));
+        background-attachment: fixed;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Subtle Showdown Background Effect */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: radial-gradient(
+          rgba(255, 255, 255, 0.08) 1px,
+          transparent 1px
+        );
+        background-size: 24px 24px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(245, 158, 11, 0.05) 0%,
+          transparent 60%
+        );
+        animation: rotateBg 20s linear infinite;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      @keyframes rotateBg {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ============ CONTROLS BAR ============ */
+      .controls {
+        position: relative;
+        z-index: 10;
+        margin-bottom: 28px;
+        display: flex;
+        gap: 12px;
+        background: var(--surface);
+        backdrop-filter: blur(14px);
+        padding: 14px 18px;
+        border-radius: 18px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .controls label {
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .controls input[type="number"] {
+        width: 52px;
+        padding: 8px 10px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-weight: 700;
+        font-family: inherit;
+        text-align: center;
+        background: white;
+      }
+      .controls select {
+        padding: 8px 10px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-weight: 700;
+        font-family: inherit;
+        background: white;
+        cursor: pointer;
+      }
+      .controls input[type="range"] {
+        width: 80px;
+        cursor: pointer;
+      }
+      .controls button {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6366f1, #3b82f6);
+        color: white;
+        cursor: pointer;
+        font-weight: 700;
+        font-family: inherit;
+        transition:
+          transform 0.15s,
+          filter 0.2s;
+        box-shadow: 0 6px 14px -4px rgba(59, 130, 246, 0.55);
+      }
+      .controls button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+      }
+      .controls button:disabled {
+        background: #cbd5e1 !important;
+        cursor: not-allowed;
+        box-shadow: none;
+        opacity: 0.7;
+      }
+      .desk-icon {
+        font-size: 26px;
+        line-height: 1;
+        pointer-events: none;
+      }
+
+      .desk-sub-label {
+        position: absolute;
+        bottom: 2px;
+        left: 0;
+        right: 0;
+        font-size: 10px;
+        font-weight: 800;
+        color: #475569;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 2px;
+        pointer-events: none;
+      }
+
+      .desk.active .desk-sub-label {
+        color: #ffffff;
+      }
+      .btn-versus {
+        background: linear-gradient(135deg, #f97316, #ef4444) !important;
+        font-size: 1.05rem;
+        padding: 12px 22px !important;
+      }
+      .btn-proceed {
+        background: linear-gradient(135deg, #10b981, #059669) !important;
+        font-size: 1.05rem;
+        padding: 12px 22px !important;
+        animation: pulseBtn 1.1s infinite alternate;
+      }
+      @keyframes pulseBtn {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(1.05);
+        }
+      }
+      .btn-endgame {
+        background: linear-gradient(135deg, #dc2626, #991b1b) !important;
+        color: #fff !important;
+        font-size: 0.95rem;
+        box-shadow: 0 6px 14px -4px rgba(220, 38, 38, 0.55) !important;
+      }
+      .btn-reset {
+        background: linear-gradient(135deg, #64748b, #475569) !important;
+      }
+
+      /* ============ TEAM BADGES & +/- CONTROLS ============ */
+      .team-badge {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        min-width: 110px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        color: white;
+        box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.3);
+      }
+      .team-badge .crown-icon {
+        display: none;
+        font-size: 1rem;
+        line-height: 1;
+      }
+      .team-badge.is-leader .crown-icon {
+        display: inline-block;
+      }
+      .team-badge .tb-score {
+        background: rgba(255, 255, 255, 0.25);
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+      }
+      body.team-mode-on .team-badge {
+        display: inline-flex;
+      }
+
+      .team-pts-controls {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .team-pts-btn {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 10px;
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 1.1rem;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.35);
+        transition:
+          transform 0.15s,
+          filter 0.2s;
+      }
+      .team-pts-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+      }
+      .team-pts-btn.plus {
+        background: linear-gradient(135deg, #10b981, #059669);
+      }
+      .team-pts-btn.minus {
+        background: linear-gradient(135deg, #f43f5e, #be123c);
+      }
+
+      .arena-pts-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+      }
+      .arena-pts-btn {
+        flex: 1;
+        height: 36px;
+        border: none;
+        border-radius: 10px;
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px -3px rgba(15, 23, 42, 0.25);
+        transition:
+          transform 0.15s,
+          filter 0.2s;
+      }
+      .arena-pts-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+      }
+      .arena-pts-btn.plus {
+        background: linear-gradient(135deg, #10b981, #059669);
+      }
+      .arena-pts-btn.minus {
+        background: linear-gradient(135deg, #f43f5e, #be123c);
+      }
+
+      /* Group Colors for Badges & Borders */
+      .row-container[data-tc="0"] .team-badge {
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+      }
+      .row-container[data-tc="1"] .team-badge {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      }
+      .row-container[data-tc="2"] .team-badge {
+        background: linear-gradient(135deg, #10b981, #047857);
+      }
+      .row-container[data-tc="3"] .team-badge {
+        background: linear-gradient(135deg, #f59e0b, #b45309);
+      }
+      .row-container[data-tc="4"] .team-badge {
+        background: linear-gradient(135deg, #a855f7, #7e22ce);
+      }
+      .row-container[data-tc="5"] .team-badge {
+        background: linear-gradient(135deg, #ec4899, #be185d);
+      }
+
+      .row-container[data-tc="0"] .desk-row {
+        border-color: var(--g1-color);
+      }
+      .row-container[data-tc="1"] .desk-row {
+        border-color: var(--g2-color);
+      }
+      .row-container[data-tc="2"] .desk-row {
+        border-color: var(--g3-color);
+      }
+      .row-container[data-tc="3"] .desk-row {
+        border-color: var(--g4-color);
+      }
+      .row-container[data-tc="4"] .desk-row {
+        border-color: var(--g5-color);
+      }
+      .row-container[data-tc="5"] .desk-row {
+        border-color: var(--g6-color);
+      }
+
+      /* ============ CLASSROOM ============ */
+      #classroom-wrapper {
+        width: 100%;
+        max-width: 1200px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Column Layout Mode para sa Classroom Wrapper (Team 1 nasa kaliwa) */
+      #classroom-wrapper.layout-column {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .row-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-bottom: 18px;
+        width: 100%;
+      }
+
+      /* Adjust row-container kapag Column Mode */
+      #classroom-wrapper.layout-column .row-container {
+        flex-direction: column;
+        width: auto;
+        margin-bottom: 0;
+      }
+
+      .desk-row {
+        display: flex;
+        gap: 12px;
+        background: var(--surface);
+        backdrop-filter: blur(10px);
+        padding: 16px;
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        border: 3px solid rgba(255, 255, 255, 0.5);
+        transition: border-color 0.3s;
+      }
+
+      /* Adjust desk-row para maging 2 tao side-by-side sa bawat row kapag Column Mode */
+      #classroom-wrapper.layout-column .desk-row {
+        display: grid;
+        grid-template-columns: repeat(2, 60px);
+        gap: 12px;
+      }
+      #classroom-wrapper.layout-column .slot {
+        margin-right: 0 !important;
+      }
+
+      .slot {
+        width: 60px;
+        height: 60px;
+        border: 2px dashed #cbd5e1;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .desk {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(160deg, #ffffff, #f1f5f9);
+        border: 2px solid #cbd5e1;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 18px;
+        cursor: grab;
+        position: relative;
+        color: #334155;
+        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+        font-family: "Fredoka", inherit;
+        transition:
+          transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+          background 0.2s,
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .desk.seated-down {
+        background: #e2e8f0 !important;
+        color: #94a3b8 !important;
+        border-color: #cbd5e1 !important;
+        text-decoration: line-through;
+        opacity: 0.55;
+        box-shadow: none;
+      }
+      .desk.seated-down::after {
+        content: "✓";
+        position: absolute;
+        bottom: 2px;
+        right: 5px;
+        font-size: 12px;
+        font-weight: 900;
+        color: var(--success);
+        text-decoration: none !important;
+      }
+
+      /* ZOOM-IN / ZOOM-OUT & GROUP COLOR GLOW FOR SELECTED PLAYERS */
+      .desk.active {
+        color: #ffffff !important;
+        z-index: 30;
+        animation: pulseZoom 0.6s infinite alternate
+          cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      }
+
+      .row-container[data-tc="0"] .desk.active {
+        background: var(--g1-color) !important;
+        border-color: #fca5a5 !important;
+        box-shadow: 0 0 30px var(--g1-color) !important;
+      }
+      .row-container[data-tc="1"] .desk.active {
+        background: var(--g2-color) !important;
+        border-color: #93c5fd !important;
+        box-shadow: 0 0 30px var(--g2-color) !important;
+      }
+      .row-container[data-tc="2"] .desk.active {
+        background: var(--g3-color) !important;
+        border-color: #6ee7b7 !important;
+        box-shadow: 0 0 30px var(--g3-color) !important;
+      }
+      .row-container[data-tc="3"] .desk.active {
+        background: var(--g4-color) !important;
+        border-color: #fde047 !important;
+        box-shadow: 0 0 30px var(--g4-color) !important;
+      }
+      .row-container[data-tc="4"] .desk.active {
+        background: var(--g5-color) !important;
+        border-color: #d8b4fe !important;
+        box-shadow: 0 0 30px var(--g5-color) !important;
+      }
+      .row-container[data-tc="5"] .desk.active {
+        background: var(--g6-color) !important;
+        border-color: #fbcfe8 !important;
+        box-shadow: 0 0 30px var(--g6-color) !important;
+      }
+
+      @keyframes pulseZoom {
+        0% {
+          transform: scale(1) translateY(0);
+        }
+        100% {
+          transform: scale(1.28) translateY(-6px);
+        }
+      }
+
+      .delete-btn {
+        background: linear-gradient(135deg, #f87171, #dc2626);
+        color: white;
+        border: none;
+        width: 44px;
+        height: 44px;
+        cursor: pointer;
+        border-radius: 12px;
+        font-size: 22px;
+        font-weight: 800;
+        box-shadow: 0 6px 14px -4px rgba(220, 38, 38, 0.5);
+      }
+
+      /* ============ TEACHER STATION ============ */
+      #teacher-station {
+        margin-top: 32px;
+        padding: 16px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+      }
+      .teacher-block {
+        width: 140px;
+        height: 64px;
+        background: linear-gradient(135deg, #fde68a, #fbbf24);
+        border: 3px solid #d97706;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.3rem;
+        color: #78350f;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        box-shadow: 0 10px 24px -8px rgba(217, 119, 6, 0.6);
+        font-family: "Fredoka", inherit;
+      }
+
+      /* ============ MODAL / ARENA ============ */
+      .modal {
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            800px 500px at 0% 0%,
+            rgba(239, 68, 68, 0.22),
+            transparent 60%
+          ),
+          radial-gradient(
+            800px 500px at 100% 0%,
+            rgba(59, 130, 246, 0.22),
+            transparent 60%
+          ),
+          linear-gradient(180deg, #0f172a, #1e293b);
+        display: none;
+        flex-direction: column;
+        z-index: 5000;
+        height: 100vh;
+        overflow: hidden;
+        color: #f8fafc;
+      }
+      .modal-header {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 40px;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .modal-header h1 {
+        font-size: 1.7rem;
+        margin: 0;
+        color: #f1f5f9;
+        font-weight: 800;
+        font-family: "Fredoka", inherit;
+      }
+      .modal-main-container {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+      .modal-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 40px;
+        height: calc(100vh - 82px);
+      }
+      .chat-bubble {
+        background: rgba(255, 255, 255, 0.97);
+        padding: 24px 32px;
+        border-radius: 24px;
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+        width: 100%;
+        max-width: 960px;
+        text-align: center;
+        color: var(--ink);
+      }
+      .mode-badge {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        background: #6366f1;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        display: inline-block;
+      }
+      .meaning-hint {
+        font-family: "Poppins", "Fredoka", sans-serif !important;
+        font-size: 1.4rem;
+        color: #334155;
+        font-weight: 700;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+        display: inline-block;
+        padding: 6px 20px;
+        border-radius: 999px;
+        border: 1.5px dashed #94a3b8;
+      }
+      .scrambled-display {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        font-family: "Poppins", "Fredoka", sans-serif !important;
+        margin: 8px 0;
+        letter-spacing: 8px;
+        min-height: 66px;
+      }
+      .image-item {
+        display: flex;
+        justify-content: center;
+      }
+      .qa-question-display {
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 8px 0;
+        font-family: "Poppins", "Fredoka", sans-serif !important;
+      }
+      .correct-reveal {
+        font-size: 1.8rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #10b981, #059669);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: none;
+        margin: 8px 0;
+        font-family: "Poppins", "Fredoka", sans-serif !important;
+      }
+      .mingle-images img {
+        width: 240px;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 4px solid white;
+      }
+
+      .btn-show-answer {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: white;
+        border: none;
+        padding: 11px 20px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .btn-draw-match {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        border: none;
+        padding: 11px 20px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .btn-return-layout {
+        display: inline-block;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border: none;
+        padding: 13px 26px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+      }
+      .btn-return-layout:disabled {
+        background: #64748b !important;
+        cursor: not-allowed;
+        box-shadow: none;
+        opacity: 0.6;
+      }
+
+      .fighter-card {
+        background: rgba(255, 255, 255, 0.98);
+        padding: 22px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.5);
+        min-height: 150px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        border-top: 14px solid #cbd5e1;
+        position: relative;
+        color: var(--ink);
+        transition:
+          transform 0.2s,
+          filter 0.3s,
+          box-shadow 0.3s,
+          border-color 0.3s,
+          opacity 0.3s;
+      }
+      .trophy-space {
+        position: absolute;
+        top: -48px;
+        font-size: 2.8rem;
+        opacity: 0;
+        transform: translateY(15px) scale(0.5);
+        transition: all 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .trophy-space.show-trophy {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      .fighter-label {
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+      .fighter-name {
+        font-size: 2.2rem;
+        font-weight: 800;
+        font-family: "Fredoka", inherit;
+      }
+      .score-pill {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+      .group-answer-input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 2px solid #cbd5e1;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #0f172a;
+        background: #f8fafc;
+        text-align: center;
+      }
+      .group-answer-input:focus {
+        outline: none;
+        border-color: #6366f1;
+        background: #ffffff;
+      }
+      .key-hint {
+        margin-left: 6px;
+        padding: 1px 7px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 5px;
+      }
+
+      #backToRoomBtn {
+        padding: 10px 32px;
+        background: rgba(255, 255, 255, 0.15);
+        color: #e2e8f0;
+        border: 1.5px solid rgba(255, 255, 255, 0.25);
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      #btnProceed {
+        display: none;
+      }
+
+      .confetti {
+        position: fixed;
+        width: 100px;
+        height: 14px;
+        top: -20px;
+        z-index: 9999;
+        pointer-events: none;
+        animation: confettiFall linear forwards;
+      }
+      @keyframes confettiFall {
+        to {
+          transform: translateY(110vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+
+      /* Group Colors for Arena Fighter Cards */
+      #teamArena {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 8px;
+      }
+      #teamArena .fighter-card {
+        flex: 1 1 200px;
+        max-width: 260px;
+        min-width: 180px;
+        margin-top: 44px;
+        border: 3px solid transparent;
+      }
+
+      #teamArena .fighter-card[data-tc="0"] {
+        border-top-color: var(--g1-color);
+        border-color: var(--g1-color);
+      }
+      #teamArena .fighter-card[data-tc="1"] {
+        border-top-color: var(--g2-color);
+        border-color: var(--g2-color);
+      }
+      #teamArena .fighter-card[data-tc="2"] {
+        border-top-color: var(--g3-color);
+        border-color: var(--g3-color);
+      }
+      #teamArena .fighter-card[data-tc="3"] {
+        border-top-color: var(--g4-color);
+        border-color: var(--g4-color);
+      }
+      #teamArena .fighter-card[data-tc="4"] {
+        border-top-color: var(--g5-color);
+        border-color: var(--g5-color);
+      }
+      #teamArena .fighter-card[data-tc="5"] {
+        border-top-color: var(--g6-color);
+        border-color: var(--g6-color);
+      }
+
+      /* ============ VICTORY / END GAME PAGE ============ */
+      .victory-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.92);
+        z-index: 8000;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+      }
+      .victory-overlay.open {
+        display: flex;
+      }
+      .victory-card {
+        background: linear-gradient(135deg, #1e1b4b, #312e81);
+        border-radius: 28px;
+        padding: 40px;
+        max-width: 650px;
+        width: 100%;
+        text-align: center;
+        color: #fff;
+        border: 4px solid #f59e0b;
+        box-shadow: 0 0 50px rgba(245, 158, 11, 0.4);
+      }
+      .victory-card h1 {
+        font-size: 2.8rem;
+        margin: 0 0 10px;
+        font-family: "Fredoka", inherit;
+        color: #fbbf24;
+      }
+      .victory-sub {
+        font-size: 1.2rem;
+        color: #cbd5e1;
+        margin-bottom: 24px;
+      }
+      .winner-podium {
+        font-size: 2rem;
+        font-weight: 800;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+        color: #fde047;
+      }
+      .victory-btn {
+        padding: 12px 32px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+
+      .btn-music.is-on {
+        background: #10b981;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body class="team-mode-on">
+    <div class="controls">
+      <label>Slots <input type="number" id="slotCount" value="8" /></label>
+      <label>Fill <input type="number" id="fillCount" value="8" /></label>
+      <label
+        >Layout
+        <select id="teamLayoutMode" onchange="toggleTeamLayout(this.value)">
+          <option value="row">Row ➡️</option>
+          <option value="column">Column ⬇️</option>
+        </select>
+      </label>
+      <button onclick="addRow()">➕ Add Team</button>
+      <button
+        id="btnPickPair"
+        class="btn-versus"
+        onclick="startVersusRoulette()"
+      >
+        👥 Match Versus Pair
+      </button>
+      <button id="btnProceed" class="btn-proceed" onclick="openMingle()">
+        ⚔️ Proceed to Arena ➔
+      </button>
+      <button class="btn-endgame" onclick="showVictoryScreen()">
+        🏁 End Game
+      </button>
+      <button class="btn-reset" onclick="resetAllSeats()">🔄 Reset Game</button>
+      <button
+        class="btn-edit-words"
+        onclick="openWordEditor()"
+        style="background: #7c3aed; color: #fff"
+      >
+        📝 Edit Word Bank
+      </button>
+      <button
+        id="btnMusic"
+        class="btn-music"
+        onclick="toggleMusic()"
+        style="background: #e2e8f0"
+      >
+        🔊 Music
+      </button>
+      <label
+        >🎚️ Vol
+        <input
+          type="range"
+          id="volumeControl"
+          min="0"
+          max="1"
+          step="0.05"
+          value="0.8"
+          oninput="updateMasterVolume(this.value)"
+        />
+      </label>
+    </div>
+
+    <div id="classroom-wrapper"></div>
+
+    <div id="teacher-station">
+      <div class="teacher-block">先生</div>
+    </div>
+
+    <div class="modal" id="mingleModal">
+      <div class="modal-header">
+        <h1>⚔️ Classroom Quiz Showdown</h1>
+      </div>
+      <div class="modal-main-container">
+        <div class="modal-body">
+          <div class="chat-bubble">
+            <div class="mode-badge" id="modeBadgeText">Word Practice</div>
+            <div id="wordPracticeContainer">
+              <div class="meaning-hint" id="meaningText">
+                意味: 日本語のヒント
+              </div>
+              <div class="scrambled-display" id="jumbleText"></div>
+            </div>
+            <div class="mingle-images">
+              <div class="image-item">
+                <img src="" id="vocabImg" alt="" style="display: none" />
+              </div>
+            </div>
+            <div id="qaContainer" style="display: none">
+              <div class="qa-question-display" id="qaQuestionText">
+                Question text here?
+              </div>
+              <div
+                class="meaning-hint"
+                id="qaJapaneseSub"
+                style="font-size: 0.95rem; padding: 4px 14px"
+              >
+                Japanese translation
+              </div>
+            </div>
+            <div class="correct-reveal" id="correctText">ANSWER!</div>
+          </div>
+
+          <div id="teamArena"></div>
+          <div
+            id="teamDrawZone"
+            style="
+              display: flex;
+              gap: 12px;
+              align-items: center;
+              margin-top: 10px;
+            "
+          >
+            <button
+              class="btn-show-answer"
+              id="btnCorrectAnswer"
+              onclick="revealCorrectAnswer()"
+            >
+              Correct answer
+            </button>
+            <button
+              class="btn-return-layout"
+              id="teamReturnBtn"
+              onclick="returnToRoomLayout()"
+              disabled
+            >
+              NEXT QUESTION ➔
+            </button>
+            <button
+              class="btn-draw-match"
+              id="teamDrawBtn"
+              onclick="resolveTeamDraw()"
+            >
+              It's a Draw 🤝<span
+                class="key-hint"
+                style="background: rgba(0, 0, 0, 0.18)"
+                >D</span
+              >
+            </button>
+          </div>
+          <div class="action-footer">
+            <button id="backToRoomBtn" onclick="closeMingle()">
+              ← Back to Room View
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY OVERLAY -->
+    <div class="victory-overlay" id="victoryModal">
+      <div class="victory-card">
+        <h1>🏆 GAME OVER! 🏆</h1>
+        <div class="victory-sub">Congratulations to the Winning Team!</div>
+        <div class="winner-podium" id="winnerPodiumText">Team 1 Wins!</div>
+        <button class="victory-btn" onclick="closeVictoryScreen()">
+          Play Again / Return
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const sfxTick = new Audio("assets/tick.mp3"),
+        sfxChosen = new Audio("assets/tada.mp3"),
+        sfxWarning = new Audio("assets/warning.mp3"),
+        sfxEnd = new Audio("assets/end.mp3"),
+        sfxStart = new Audio("assets/start.mp3");
+
+      let globalVolume = 0.8;
+      const allSfx = [sfxTick, sfxChosen, sfxWarning, sfxEnd, sfxStart];
+
+      function updateMasterVolume(val) {
+        globalVolume = parseFloat(val);
+        allSfx.forEach((s) => (s.volume = globalVolume));
+        if (musicGainNode) musicGainNode.gain.value = 0.25 * globalVolume;
+      }
+
+      function toggleTeamLayout(mode) {
+        const wrapper = document.getElementById("classroom-wrapper");
+        if (mode === "column") {
+          wrapper.classList.add("layout-column");
+        } else {
+          wrapper.classList.remove("layout-column");
+        }
+      }
+
+      let nextNumber = 1,
+        rouletteRunning = false,
+        shuffleInterval,
+        currentTeamReps = [];
+
+      let teamMode = true,
+        nextTeamId = 1,
+        teamScores = {},
+        pickedDeskIdsByTeam = {};
+
+      const defaultVocabularyPool = [
+        {
+          type: "word",
+          word: "FASHION",
+          japanese: "ファッション",
+          time: 10,
+          imgSrc: "",
+        },
+        {
+          type: "word",
+          word: "REGIONAL",
+          japanese: "地方の、地域の",
+          time: 10,
+          imgSrc: "",
+        },
+        {
+          type: "qa",
+          question: "What is the capital of Japan?",
+          answer: "TOKYO",
+          japanese: "日本の首都はどこですか？",
+          time: 15,
+          imgSrc: "",
+        },
+      ];
+
+      let vocabularyPool = JSON.parse(JSON.stringify(defaultVocabularyPool));
+      let shuffledPool = [...vocabularyPool],
+        currentWordIndex = 0;
+
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+      shuffleArray(shuffledPool);
+
+      function getScrambledString(word) {
+        let letters = String(word).split("");
+        while (letters.join("") === word && letters.length > 1) {
+          letters.sort(() => Math.random() - 0.5);
+        }
+        return letters.join("");
+      }
+
+      function updateScrambledWordDisplay() {
+        const item = shuffledPool[currentWordIndex];
+        if (!item.type || item.type === "word") {
+          const target = document.getElementById("jumbleText");
+          if (!target || target.style.display === "none") return;
+          target.style.opacity = 0;
+          setTimeout(() => {
+            target.innerText = getScrambledString(item.word);
+            target.style.opacity = 1;
+          }, 250);
+        }
+      }
+
+      function adjustTeamPoints(teamId, delta) {
+        teamId = String(teamId);
+        const current = Number(teamScores[teamId]) || 0;
+        teamScores[teamId] = current + delta;
+        refreshTeamBadge(teamId);
+        const scoreSpan = document.querySelector(
+          `#teamArena .fighter-card[data-teamid="${teamId}"] .score-pill span`,
+        );
+        if (scoreSpan) scoreSpan.innerText = teamScores[teamId];
+      }
+
+      function addRow() {
+        const slots = parseInt(document.getElementById("slotCount").value),
+          fill = parseInt(document.getElementById("fillCount").value);
+        const wrapper = document.getElementById("classroom-wrapper"),
+          container = document.createElement("div");
+        container.className = "row-container";
+        const teamId = nextTeamId++;
+        const colorIdx = (teamId - 1) % 6;
+        container.dataset.team = teamId;
+        container.dataset.tc = colorIdx;
+        teamScores[teamId] = 0;
+        pickedDeskIdsByTeam[teamId] = new Set();
+
+        const badge = document.createElement("div");
+        badge.className = "team-badge";
+        badge.dataset.team = teamId;
+        badge.innerHTML = `<span class="crown-icon">👑</span>Team ${teamId} <span class="tb-score"><span class="tb-num">0</span> <span class="tb-unit">点</span></span>`;
+
+        const ptsControls = document.createElement("div");
+        ptsControls.className = "team-pts-controls";
+        ptsControls.innerHTML = `
+          <button type="button" class="team-pts-btn plus" title="Add point" onclick="adjustTeamPoints('${teamId}', 1)">+</button>
+          <button type="button" class="team-pts-btn minus" title="Minus point" onclick="adjustTeamPoints('${teamId}', -1)">-</button>
+        `;
+
+        const newRow = document.createElement("div");
+        newRow.className = "desk-row";
+        for (let i = 0; i < slots; i++) {
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          if (i % 2 === 1 && i !== slots - 1) slot.style.marginRight = "30px";
+          if (i < fill) slot.appendChild(createDesk(nextNumber++));
+          slot.addEventListener("dragover", (e) => e.preventDefault());
+          slot.addEventListener("drop", handleDrop);
+          newRow.appendChild(slot);
+        }
+        const del = document.createElement("button");
+        del.innerHTML = "&times;";
+        del.className = "delete-btn";
+        del.title = "Remove row";
+        del.onclick = () => {
+          delete teamScores[teamId];
+          delete pickedDeskIdsByTeam[teamId];
+          container.remove();
+          updateLeaderCrowns();
+        };
+        container.append(badge, ptsControls, newRow, del);
+
+        wrapper.appendChild(container);
+        updateLeaderCrowns();
+      }
+
+      function getTeamOfDesk(deskEl) {
+        const row = deskEl && deskEl.closest(".row-container");
+        return row ? row.dataset.team : null;
+      }
+
+      function updateLeaderCrowns() {
+        const badges = document.querySelectorAll(".team-badge");
+        if (!badges.length) return;
+
+        let maxScore = -Infinity;
+        Object.values(teamScores).forEach((s) => {
+          const score = Number(s) || 0;
+          if (score > maxScore) maxScore = score;
+        });
+
+        badges.forEach((badge) => {
+          const tId = badge.dataset.team;
+          const score = Number(teamScores[tId]) || 0;
+          badge.classList.toggle(
+            "is-leader",
+            maxScore > 0 && score === maxScore,
+          );
+        });
+      }
+
+      function refreshTeamBadge(teamId) {
+        const numEl = document.querySelector(
+          `.team-badge[data-team="${teamId}"] .tb-score .tb-num`,
+        );
+        if (numEl) numEl.innerText = teamScores[teamId] || 0;
+        updateLeaderCrowns();
+      }
+
+      function createDesk(num) {
+        const d = document.createElement("div");
+        d.className = "desk";
+        d.dataset.id = num;
+        d.dataset.studentName = String(num);
+        d.title = `Student ${num}`;
+        d.draggable = true;
+
+        const iconEl = document.createElement("span");
+        iconEl.className = "desk-icon";
+        iconEl.innerText = "👤";
+
+        const labelEl = document.createElement("span");
+        labelEl.className = "desk-sub-label";
+        labelEl.innerText = "";
+
+        d.append(iconEl, labelEl);
+
+        d.addEventListener("dragstart", () => d.classList.add("dragging"));
+        d.addEventListener("dragend", () => d.classList.remove("dragging"));
+
+        d.onclick = () => {
+          const currentVal = d.dataset.studentName || num;
+          const newName = prompt("Enter student name:", currentVal);
+          if (newName !== null && newName.trim() !== "") {
+            d.dataset.studentName = newName.trim();
+            d.title = newName.trim();
+            labelEl.innerText = newName.trim();
+          }
+        };
+
+        return d;
+      }
+
+      function handleDrop(e) {
+        e.preventDefault();
+        const drag = document.querySelector(".dragging");
+        if (!drag) return;
+        if (e.currentTarget.children.length === 0)
+          e.currentTarget.appendChild(drag);
+        else {
+          const old = e.currentTarget.firstChild;
+          drag.parentElement.appendChild(old);
+          e.currentTarget.appendChild(drag);
+        }
+      }
+
+      function getAvailableDesksForTeam(teamId, allStanding) {
+        if (!pickedDeskIdsByTeam[teamId]) {
+          pickedDeskIdsByTeam[teamId] = new Set();
+        }
+        const pickedSet = pickedDeskIdsByTeam[teamId];
+        const standingIds = new Set(
+          allStanding.map((d) => String(d.dataset.id)),
+        );
+
+        // Linisin ang mga IDs na wala na sa grupo
+        Array.from(pickedSet).forEach((id) => {
+          if (!standingIds.has(id)) pickedSet.delete(id);
+        });
+
+        let available = allStanding.filter(
+          (d) => !pickedSet.has(String(d.dataset.id)),
+        );
+
+        // Kapag lahat ng estudyante sa grupo ay naselect na, i-reset para pwede ulit mapili
+        if (available.length === 0 && allStanding.length > 0) {
+          pickedSet.clear();
+          available = [...allStanding];
+        }
+        return available;
+      }
+
+      async function startVersusRoulette() {
+        if (rouletteRunning) return;
+        document.getElementById("btnProceed").style.display = "none";
+        document.getElementById("btnPickPair").disabled = true;
+        document
+          .querySelectorAll(".desk")
+          .forEach((d) => d.classList.remove("active"));
+
+        const rowsWithStanding = Array.from(
+          document.querySelectorAll(".row-container"),
+        )
+          .map((r) => ({
+            row: r,
+            teamId: r.dataset.team,
+            standing: Array.from(r.querySelectorAll(".desk")),
+          }))
+          .filter((x) => x.standing.length > 0);
+
+        if (rowsWithStanding.length < 2) {
+          alert("Team Mode needs at least 2 teams (rows) with students!");
+          document.getElementById("btnPickPair").disabled = false;
+          return;
+        }
+
+        const teamPools = rowsWithStanding.map((x) => ({
+          teamId: x.teamId,
+          standing: x.standing,
+          available: getAvailableDesksForTeam(x.teamId, x.standing),
+        }));
+
+        let eligible = teamPools.flatMap((p) => p.available);
+        let pickFinalPair = () =>
+          teamPools.map(
+            (p) => p.available[Math.floor(Math.random() * p.available.length)],
+          );
+
+        rouletteRunning = true;
+        for (let i = 0; i < 14; i++) {
+          sfxTick.currentTime = 0;
+          sfxTick.play();
+          eligible.forEach((d) => d.classList.remove("active"));
+          let temp = pickFinalPair();
+          temp.forEach((d) => d.classList.add("active"));
+          await new Promise((r) => setTimeout(r, 90));
+        }
+        sfxTick.pause();
+
+        eligible.forEach((d) => d.classList.remove("active"));
+        let final = pickFinalPair();
+
+        final.forEach((d) => {
+          d.classList.add("active");
+          const tId = getTeamOfDesk(d);
+          if (tId) {
+            if (!pickedDeskIdsByTeam[tId]) pickedDeskIdsByTeam[tId] = new Set();
+            pickedDeskIdsByTeam[tId].add(String(d.dataset.id));
+          }
+        });
+        sfxChosen.play();
+
+        currentTeamReps = final.map((d) => ({
+          teamId: getTeamOfDesk(d),
+          deskId: d.dataset.id,
+          name: d.innerText,
+          isSeated: d.classList.contains("seated-down"),
+        }));
+        currentTeamReps.sort((a, b) => {
+          const na = parseInt(a.teamId, 10),
+            nb = parseInt(b.teamId, 10);
+          if (!isNaN(na) && !isNaN(nb)) return na - nb;
+          return String(a.teamId).localeCompare(String(b.teamId));
+        });
+
+        rouletteRunning = false;
+        document.getElementById("btnProceed").style.display = "inline-block";
+        document.getElementById("btnPickPair").disabled = false;
+      }
+
+      function renderScrambleGame() {
+        const item = shuffledPool[currentWordIndex];
+        const wordPracContainer = document.getElementById(
+          "wordPracticeContainer",
+        );
+        const qaContainer = document.getElementById("qaContainer");
+        const modeBadge = document.getElementById("modeBadgeText");
+        const correctText = document.getElementById("correctText");
+        const imgEl = document.getElementById("vocabImg");
+
+        if (!item.type || item.type === "word") {
+          modeBadge.innerText = "Word Practice";
+          wordPracContainer.style.display = "block";
+          qaContainer.style.display = "none";
+          document.getElementById("meaningText").innerText =
+            `意味: ${item.japanese || ""}`;
+          const scramble = document.getElementById("jumbleText");
+          scramble.style.display = "block";
+          scramble.style.opacity = 1;
+          scramble.innerText = getScrambledString(item.word);
+          correctText.innerText = item.word;
+        } else {
+          modeBadge.innerText = "Q&A Challenge";
+          wordPracContainer.style.display = "none";
+          qaContainer.style.display = "block";
+          document.getElementById("qaQuestionText").innerText =
+            item.question || "";
+          document.getElementById("qaJapaneseSub").innerText = item.japanese
+            ? `(訳: ${item.japanese})`
+            : "";
+          correctText.innerText = item.answer;
+        }
+
+        if (item.imgSrc) {
+          imgEl.src = item.imgSrc;
+          imgEl.style.display = "block";
+        } else {
+          imgEl.style.display = "none";
+        }
+
+        correctText.style.display = "none";
+        document.getElementById("btnCorrectAnswer").disabled = false;
+        document.getElementById("teamDrawBtn").disabled = false;
+        document.getElementById("teamDrawBtn").style.display = "inline-block";
+        document.getElementById("teamReturnBtn").style.display = "inline-block";
+        document.getElementById("teamReturnBtn").disabled = true;
+
+        startGameplayEngines();
+      }
+
+      function openMingle() {
+        renderScrambleGame();
+        renderTeamArena();
+        document.getElementById("mingleModal").style.display = "flex";
+      }
+
+      function revealCorrectAnswer() {
+        const jt = document.getElementById("jumbleText");
+        if (jt) jt.style.display = "none";
+        const ct = document.getElementById("correctText");
+        if (ct) ct.style.display = "block";
+        document.getElementById("teamReturnBtn").disabled = false;
+      }
+
+      function renderTeamArena() {
+        const arena = document.getElementById("teamArena");
+        arena.innerHTML = "";
+
+        currentTeamReps.forEach((rep) => {
+          const colorIdx = (parseInt(rep.teamId, 10) - 1) % 6;
+          const card = document.createElement("div");
+          card.className = "fighter-card";
+          card.dataset.tc = colorIdx;
+          card.dataset.teamid = rep.teamId;
+
+          card.innerHTML = `
+            <div class="trophy-space">🏆</div>
+            <div class="fighter-label">Team ${rep.teamId}</div>
+            <div class="fighter-name">${rep.name}</div>
+            <div class="score-pill">Points: <span>${teamScores[rep.teamId] || 0}</span></div>
+            <div class="arena-pts-row">
+              <button type="button" class="arena-pts-btn plus" title="Add point" onclick="adjustTeamPoints('${rep.teamId}', 1)">+</button>
+              <button type="button" class="arena-pts-btn minus" title="Minus point" onclick="adjustTeamPoints('${rep.teamId}', -1)">-</button>
+            </div>
+            <input
+              type="text"
+              class="group-answer-input"
+              placeholder="Enter group answer..."
+              onkeydown="if(event.key==='Enter'){ event.stopPropagation(); }"
+            />`;
+          arena.appendChild(card);
+        });
+      }
+
+      function resolveTeamDraw() {
+        Object.keys(teamScores).forEach((teamId) => {
+          const card = document.querySelector(
+            `#teamArena .fighter-card[data-teamid="${teamId}"]`,
+          );
+          if (card) {
+            const scorePill = card.querySelector(".score-pill span");
+            if (scorePill) scorePill.innerText = teamScores[teamId] || 0;
+          }
+        });
+
+        sfxChosen.play();
+        document.querySelectorAll("#teamArena .trophy-space").forEach((t) => {
+          t.innerText = "🤝";
+          t.classList.add("show-trophy");
+        });
+
+        stopGameplayEngines();
+        revealCorrectAnswer();
+        document.getElementById("teamDrawBtn").style.display = "none";
+        document.getElementById("teamReturnBtn").disabled = false;
+      }
+
+      function startGameplayEngines() {
+        clearInterval(shuffleInterval);
+        sfxStart.play();
+        const item = shuffledPool[currentWordIndex];
+        if (!item.type || item.type === "word") {
+          shuffleInterval = setInterval(updateScrambledWordDisplay, 3000);
+        }
+      }
+
+      function stopGameplayEngines() {
+        clearInterval(shuffleInterval);
+      }
+
+      function fireConfetti(color) {
+        const colors =
+          color === 1
+            ? ["#ef4444", "#f97316", "#fbbf24", "#ffffff"]
+            : ["#3b82f6", "#6366f1", "#22d3ee", "#ffffff"];
+        for (let i = 0; i < 90; i++) {
+          const c = document.createElement("div");
+          c.className = "confetti";
+          c.style.left = Math.random() * 100 + "vw";
+          c.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+          c.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+          c.style.animationDelay = Math.random() * 0.3 + "s";
+          c.style.transform = `rotate(${Math.random() * 360}deg)`;
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 4000);
+        }
+      }
+
+      function closeMingle() {
+        stopGameplayEngines();
+        document.getElementById("mingleModal").style.display = "none";
+        document.getElementById("btnProceed").style.display = "none";
+        document
+          .querySelectorAll(".desk")
+          .forEach((d) => d.classList.remove("active"));
+        currentTeamReps = [];
+      }
+
+      function resetAllSeats() {
+        if (confirm("Reset all statuses? Everyone will stand back up.")) {
+          document
+            .querySelectorAll(".desk")
+            .forEach((d) => d.classList.remove("seated-down", "active"));
+          currentWordIndex = 0;
+          Object.keys(teamScores).forEach((k) => {
+            teamScores[k] = 0;
+          });
+          Object.keys(pickedDeskIdsByTeam).forEach((k) => {
+            pickedDeskIdsByTeam[k].clear();
+          });
+          document
+            .querySelectorAll(".team-badge .tb-score .tb-num")
+            .forEach((s) => (s.innerText = "0"));
+          updateLeaderCrowns();
+          shuffleArray(shuffledPool);
+        }
+      }
+
+      function returnToRoomLayout() {
+        currentWordIndex++;
+        if (currentWordIndex >= shuffledPool.length) {
+          showVictoryScreen();
+          return;
+        }
+        closeMingle();
+      }
+
+      /* ============ VICTORY SCREEN LOGIC ============ */
+      function showVictoryScreen() {
+        closeMingle();
+        let topTeams = [],
+          maxScore = -Infinity;
+
+        Object.entries(teamScores).forEach(([t, s]) => {
+          if (s > maxScore) {
+            maxScore = s;
+            topTeams = [t];
+          } else if (s === maxScore) {
+            topTeams.push(t);
+          }
+        });
+
+        let text = "Great Game Everyone!";
+        if (topTeams.length === 1) {
+          text = `🎉 Team ${topTeams[0]} Wins with ${maxScore} Points! 🎉`;
+        } else if (topTeams.length > 1) {
+          const teamList = topTeams.map((t) => `Team ${t}`).join(" & ");
+          text = `🤝 DRAW! ${teamList} Win with ${maxScore} Points! 🎉`;
+        }
+
+        document.getElementById("winnerPodiumText").innerText = text;
+        document.getElementById("victoryModal").classList.add("open");
+        fireConfetti(1);
+        try {
+          sfxChosen.play();
+        } catch (e) {}
+      }
+
+      function closeVictoryScreen() {
+        document.getElementById("victoryModal").classList.remove("open");
+        currentWordIndex = 0;
+        shuffleArray(shuffledPool);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        const modalOpen =
+          document.getElementById("mingleModal").style.display === "flex";
+        const activeTag = document.activeElement
+          ? document.activeElement.tagName
+          : "";
+
+        if (!modalOpen) {
+          if (e.code === "Space" && !rouletteRunning && activeTag !== "INPUT") {
+            e.preventDefault();
+            startVersusRoulette();
+          }
+          if (
+            e.key === "Enter" &&
+            document.getElementById("btnProceed").style.display !== "none"
+          ) {
+            openMingle();
+          }
+          return;
+        }
+
+        if (activeTag === "INPUT") return;
+
+        if (
+          e.key.toLowerCase() === "d" &&
+          !document.getElementById("teamDrawBtn").disabled
+        )
+          resolveTeamDraw();
+        if (
+          e.key === "Enter" &&
+          document.getElementById("teamReturnBtn").style.display !== "none" &&
+          !document.getElementById("teamReturnBtn").disabled
+        )
+          returnToRoomLayout();
+        if (e.key === "Escape") closeMingle();
+      });
+
+      let musicEnabled = true,
+        audioCtx = null,
+        musicNodes = [],
+        musicTimer = null,
+        musicGainNode = null;
+      function ensureAudioCtx() {
+        if (!audioCtx)
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function startArenaMusic() {
+        if (!musicEnabled) return;
+        stopArenaMusic();
+        const ctx = ensureAudioCtx();
+        musicGainNode = ctx.createGain();
+        musicGainNode.gain.value = 0.25 * globalVolume;
+        musicGainNode.connect(ctx.destination);
+        musicNodes.push(musicGainNode);
+        const bassSeq = [130.81, 130.81, 196.0, 164.81];
+        const arpSeq = [
+          523.25, 659.25, 783.99, 659.25, 523.25, 783.99, 659.25, 880.0,
+        ];
+        const beat = 0.25;
+        let step = 0;
+        const tick = () => {
+          if (!audioCtx || !musicEnabled) return;
+          const t = ctx.currentTime;
+          if (step % 2 === 0) {
+            const o = ctx.createOscillator(),
+              g = ctx.createGain();
+            o.type = "triangle";
+            o.frequency.value = bassSeq[(step / 2) % bassSeq.length];
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+            o.connect(g).connect(musicGainNode);
+            o.start(t);
+            o.stop(t + 0.4);
+          }
+          const o2 = ctx.createOscillator(),
+            g2 = ctx.createGain();
+          o2.type = "square";
+          o2.frequency.value = arpSeq[step % arpSeq.length];
+          g2.gain.setValueAtTime(0.0001, t);
+          g2.gain.exponentialRampToValueAtTime(0.12, t + 0.005);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+          o2.connect(g2).connect(musicGainNode);
+          o2.start(t);
+          o2.stop(t + 0.2);
+          step++;
+        };
+        tick();
+        musicTimer = setInterval(tick, beat * 1000);
+      }
+      function stopArenaMusic() {
+        if (musicTimer) {
+          clearInterval(musicTimer);
+          musicTimer = null;
+        }
+        musicNodes.forEach((n) => {
+          try {
+            n.disconnect();
+          } catch (e) {}
+        });
+        musicNodes = [];
+      }
+      function toggleMusic() {
+        musicEnabled = !musicEnabled;
+        const b = document.getElementById("btnMusic");
+        b.classList.toggle("is-on", musicEnabled);
+        b.innerText = musicEnabled ? "🔊 Music" : "🔇 Music";
+        if (!musicEnabled) stopArenaMusic();
+        else if (
+          document.getElementById("mingleModal").style.display === "flex"
+        )
+          startArenaMusic();
+      }
+      const _origOpenMingle = openMingle;
+      openMingle = function () {
+        _origOpenMingle.apply(this, arguments);
+        startArenaMusic();
+      };
+      const _origCloseMingle = closeMingle;
+      closeMingle = function () {
+        stopArenaMusic();
+        _origCloseMingle.apply(this, arguments);
+      };
+
+      window.addEventListener("DOMContentLoaded", () => {
+        updateMasterVolume(document.getElementById("volumeControl").value);
+      });
+    </script>
+
+    <!-- ============ WORD & Q&A EDITOR MODAL ============ -->
+    <style>
+      #wordEditorModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      #wordEditorModal.open {
+        display: flex;
+      }
+      .we-panel {
+        background: #fff;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 1250px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      }
+      .we-head {
+        padding: 16px 24px;
+        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .we-head h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .we-head .we-actions button {
+        margin-left: 8px;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .we-save {
+        background: #10b981;
+        color: #fff;
+      }
+      .we-close {
+        background: #ef4444;
+        color: #fff;
+      }
+      .we-export {
+        background: #fff;
+        color: #4f46e5;
+      }
+      .we-body {
+        padding: 16px 24px;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .we-toolbar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .we-toolbar button {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #3b82f6;
+        color: #fff;
+        font-weight: 600;
+      }
+      .we-row {
+        display: grid;
+        grid-template-columns: 105px 60px 1.5fr 1.5fr 1fr 65px 80px 1fr 35px;
+        gap: 6px;
+        align-items: center;
+        padding: 8px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        margin-bottom: 6px;
+        background: #f9fafb;
+        font-size: 13px;
+      }
+      .we-row img {
+        width: 45px;
+        height: 45px;
+        object-fit: cover;
+        border-radius: 6px;
+        background: #e5e7eb;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .we-row img.drag-over {
+        border: 2px dashed #3b82f6 !important;
+        background: #dbeafe !important;
+      }
+      .we-row input,
+      .we-row select {
+        width: 100%;
+        padding: 6px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      .we-row .we-del {
+        background: #ef4444;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        width: 30px;
+        height: 30px;
+        cursor: pointer;
+      }
+      .we-head-row {
+        display: grid;
+        grid-template-columns: 105px 60px 1.5fr 1.5fr 1fr 65px 80px 1fr 35px;
+        gap: 6px;
+        padding: 0 8px 6px;
+        font-weight: 700;
+        font-size: 11px;
+        color: #6b7280;
+        text-transform: uppercase;
+      }
+    </style>
+
+    <div id="wordEditorModal">
+      <div class="we-panel">
+        <div class="we-head">
+          <h2>📝 Word & Q&A Bank Editor</h2>
+          <div class="we-actions">
+            <button class="we-export" onclick="exportWordBank()">
+              ⬇ Export JSON
+            </button>
+            <button class="we-save" onclick="saveWordEditor()">💾 Save</button>
+            <button class="we-close" onclick="closeWordEditor()">
+              ✕ Close
+            </button>
+          </div>
+        </div>
+        <div class="we-body">
+          <div class="we-toolbar">
+            <button onclick="addQuestionRow('word')">
+              ➕ Add Word Practice
+            </button>
+            <button onclick="addQuestionRow('qa')" style="background: #10b981">
+              ➕ Add Q&A Question
+            </button>
+            <label
+              style="
+                padding: 8px 14px;
+                background: #0ea5e9;
+                color: #fff;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+              "
+            >
+              ⬆ Import JSON
+              <input
+                type="file"
+                accept=".json,application/json"
+                onchange="importWordBank(event)"
+                style="display: none"
+              />
+            </label>
+            <button
+              class="reset"
+              onclick="resetWordBank()"
+              style="background: #6b7280"
+            >
+              ↺ Reset to Default
+            </button>
+          </div>
+          <div class="we-head-row">
+            <div>Type</div>
+            <div>Pic</div>
+            <div>Word / Question</div>
+            <div>Meaning / Answer</div>
+            <div>Japanese Sub</div>
+            <div>Time (s)</div>
+            <div>Change Pic</div>
+            <div>Image URL</div>
+            <div></div>
+          </div>
+          <div id="weList"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const WORDBANK_KEY = "vss_wordbank_v3";
+      const DEFAULT_WORDBANK = JSON.parse(
+        JSON.stringify(defaultVocabularyPool),
+      );
+      let editorDraft = [];
+
+      function loadWordBank() {
+        try {
+          const raw = localStorage.getItem(WORDBANK_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (Array.isArray(data) && data.length) {
+              vocabularyPool.length = 0;
+              data.forEach((d) => vocabularyPool.push(d));
+              shuffledPool = [...vocabularyPool];
+              currentWordIndex = 0;
+            }
+          }
+        } catch (e) {
+          console.warn("wordbank load failed", e);
+        }
+      }
+      loadWordBank();
+
+      function openWordEditor() {
+        editorDraft = JSON.parse(JSON.stringify(vocabularyPool));
+        renderWordEditor();
+        document.getElementById("wordEditorModal").classList.add("open");
+      }
+      function closeWordEditor() {
+        document.getElementById("wordEditorModal").classList.remove("open");
+      }
+
+      function renderWordEditor() {
+        const list = document.getElementById("weList");
+        let html = "";
+        for (let i = 0; i < editorDraft.length; i++) {
+          const item = editorDraft[i];
+          const isQa = item.type === "qa";
+          html += `
+          <div class="we-row">
+            <select onchange="editorDraft[${i}].type=this.value; renderWordEditor();">
+              <option value="word" ${!isQa ? "selected" : ""}>Word</option>
+              <option value="qa" ${isQa ? "selected" : ""}>Q&A</option>
+            </select>
+            <img src="${item.imgSrc || ""}" onerror="this.style.opacity=.3" alt="" 
+                 ondragover="handleImgDragOver(event)" 
+                 ondragleave="handleImgDragLeave(event)" 
+                 ondrop="handleImgDrop(event, ${i})"
+                 title="Drag and drop an image file here">
+            ${isQa ? `<input type="text" placeholder="Question..." value="${escapeAttr(item.question)}" oninput="editorDraft[${i}].question=this.value">` : `<input type="text" placeholder="Word..." value="${escapeAttr(item.word)}" oninput="editorDraft[${i}].word=this.value">`}
+            ${isQa ? `<input type="text" placeholder="Answer..." value="${escapeAttr(item.answer)}" oninput="editorDraft[${i}].answer=this.value">` : `<input type="text" placeholder="Meaning..." value="${escapeAttr(item.japanese)}" oninput="editorDraft[${i}].japanese=this.value">`}
+            <input type="text" placeholder="Sub..." value="${escapeAttr(item.japanese)}" oninput="editorDraft[${i}].japanese=this.value">
+            <input type="number" min="3" max="99" value="${item.time || 10}" title="Time in seconds" oninput="editorDraft[${i}].time=parseInt(this.value)||10">
+            <label style="padding:6px; background:#fff; border:1px dashed #9ca3af; border-radius:6px; cursor:pointer; font-size:11px; text-align:center;">📁
+              <input type="file" accept="image/*" style="display:none" onchange="handlePicUpload(event, ${i})">
+            </label>
+            <input type="text" placeholder="https://..." value="${escapeAttr(item.imgSrc || "")}" oninput="editorDraft[${i}].imgSrc=this.value; this.closest('.we-row').querySelector('img').src=this.value">
+            <button class="we-del" onclick="deleteWordRow(${i})">✕</button>
+          </div>`;
+        }
+        list.innerHTML = html;
+      }
+
+      function handleImgDragOver(e) {
+        e.preventDefault();
+        e.currentTarget.classList.add("drag-over");
+      }
+
+      function handleImgDragLeave(e) {
+        e.currentTarget.classList.remove("drag-over");
+      }
+
+      function handleImgDrop(e, i) {
+        e.preventDefault();
+        e.currentTarget.classList.remove("drag-over");
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+          const file = files[0];
+          if (file.type.startsWith("image/")) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              editorDraft[i].imgSrc = ev.target.result;
+              renderWordEditor();
+            };
+            reader.readAsDataURL(file);
+          }
+        }
+      }
+
+      function escapeAttr(s) {
+        return String(s ?? "")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;");
+      }
+
+      function addQuestionRow(type) {
+        if (type === "qa")
+          editorDraft.push({
+            type: "qa",
+            question: "",
+            answer: "",
+            japanese: "",
+            time: 15,
+            imgSrc: "",
+          });
+        else
+          editorDraft.push({
+            type: "word",
+            word: "",
+            japanese: "",
+            time: 10,
+            imgSrc: "",
+          });
+        renderWordEditor();
+      }
+
+      function deleteWordRow(i) {
+        if (!confirm("Delete this item?")) return;
+        editorDraft.splice(i, 1);
+        renderWordEditor();
+      }
+
+      function handlePicUpload(ev, i) {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          editorDraft[i].imgSrc = e.target.result;
+          renderWordEditor();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function saveWordEditor() {
+        const clean = editorDraft.filter((d) =>
+          d.type === "qa"
+            ? (d.question || "").trim() && (d.answer || "").trim()
+            : (d.word || "").trim(),
+        );
+        if (!clean.length) {
+          alert("Need at least one valid word or question.");
+          return;
+        }
+        try {
+          localStorage.setItem(WORDBANK_KEY, JSON.stringify(clean));
+        } catch (e) {
+          alert("Storage full — try smaller images or URLs.");
+          return;
+        }
+        vocabularyPool.length = 0;
+        clean.forEach((d) => vocabularyPool.push(d));
+        shuffledPool = [...vocabularyPool];
+        shuffleArray(shuffledPool);
+        currentWordIndex = 0;
+        alert("Saved! " + clean.length + " questions ready.");
+        closeWordEditor();
+      }
+
+      function resetWordBank() {
+        if (!confirm("Reset to default questions?")) return;
+        localStorage.removeItem(WORDBANK_KEY);
+        editorDraft = JSON.parse(JSON.stringify(DEFAULT_WORDBANK));
+        vocabularyPool.length = 0;
+        DEFAULT_WORDBANK.forEach((d) => vocabularyPool.push(d));
+        shuffledPool = [...vocabularyPool];
+        shuffleArray(shuffledPool);
+        currentWordIndex = 0;
+        renderWordEditor();
+      }
+
+      function exportWordBank() {
+        const blob = new Blob([JSON.stringify(editorDraft, null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "question_bank.json";
+        a.click();
+      }
+
+      function importWordBank(ev) {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (!Array.isArray(data)) throw new Error("Not an array");
+            editorDraft = data.map((d) => ({
+              type: d.type || "word",
+              word: d.word || "",
+              question: d.question || "",
+              answer: d.answer || "",
+              japanese: d.japanese || "",
+              time: d.time ? parseInt(d.time, 10) : 10,
+              imgSrc: d.imgSrc || "",
+            }));
+            renderWordEditor();
+          } catch (err) {
+            alert("Invalid JSON: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+      }
+    </script>
+  </body>
+</html>
