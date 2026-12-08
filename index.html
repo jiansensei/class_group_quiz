@@ -1322,7 +1322,8 @@
         container.dataset.team = teamId;
         container.dataset.tc = colorIdx;
         teamScores[teamId] = 0;
-        pickedDeskIdsByTeam[teamId] = new Set();
+        if (!pickedDeskIdsByTeam[teamId])
+          pickedDeskIdsByTeam[teamId] = new Set();
 
         const badge = document.createElement("div");
         badge.className = "team-badge";
@@ -1332,21 +1333,29 @@
         const ptsControls = document.createElement("div");
         ptsControls.className = "team-pts-controls";
         ptsControls.innerHTML = `
-          <button type="button" class="team-pts-btn plus" title="Add point" onclick="adjustTeamPoints('${teamId}', 1)">+</button>
-          <button type="button" class="team-pts-btn minus" title="Minus point" onclick="adjustTeamPoints('${teamId}', -1)">-</button>
-        `;
+    <button type="button" class="team-pts-btn plus" title="Add point" onclick="adjustTeamPoints('${teamId}', 1)">+</button>
+    <button type="button" class="team-pts-btn minus" title="Minus point" onclick="adjustTeamPoints('${teamId}', -1)">-</button>
+  `;
 
         const newRow = document.createElement("div");
         newRow.className = "desk-row";
+
+        // DITO ANG BAGO: Magsisimula ulit sa 1 ang bilang sa bawat grupo!
+        let memberNum = 1;
+
         for (let i = 0; i < slots; i++) {
           const slot = document.createElement("div");
           slot.className = "slot";
           if (i % 2 === 1 && i !== slots - 1) slot.style.marginRight = "30px";
-          if (i < fill) slot.appendChild(createDesk(nextNumber++));
+          if (i < fill) {
+            // Ipapasa ang memberNum (1, 2, 3...) at teamId
+            slot.appendChild(createDesk(memberNum++, teamId));
+          }
           slot.addEventListener("dragover", (e) => e.preventDefault());
           slot.addEventListener("drop", handleDrop);
           newRow.appendChild(slot);
         }
+
         const del = document.createElement("button");
         del.innerHTML = "&times;";
         del.className = "delete-btn";
@@ -1396,29 +1405,37 @@
         updateLeaderCrowns();
       }
 
-      function createDesk(num) {
+      function createDesk(memberNum, teamId = "") {
         const d = document.createElement("div");
         d.className = "desk";
-        d.dataset.id = num;
-        d.dataset.studentName = String(num);
-        d.title = `Student ${num}`;
+        // Unique ID sa system para sa tracking
+        d.dataset.id = teamId ? `t${teamId}-m${memberNum}` : String(memberNum);
+        // Ang mismong number ng tao sa grupo (1, 2, 3...)
+        d.dataset.memberNum = String(memberNum);
+        d.dataset.studentName = String(memberNum);
+        d.title = `Student ${memberNum}`;
         d.draggable = true;
 
         const iconEl = document.createElement("span");
         iconEl.className = "desk-icon";
         iconEl.innerText = "👤";
 
+        // Ipinapakita ang number 1, 2, 3... sa icon ng tao
+        const numBadgeEl = document.createElement("span");
+        numBadgeEl.className = "desk-num-badge";
+        numBadgeEl.innerText = String(memberNum);
+
         const labelEl = document.createElement("span");
         labelEl.className = "desk-sub-label";
         labelEl.innerText = "";
 
-        d.append(iconEl, labelEl);
+        d.append(iconEl, numBadgeEl, labelEl);
 
         d.addEventListener("dragstart", () => d.classList.add("dragging"));
         d.addEventListener("dragend", () => d.classList.remove("dragging"));
 
         d.onclick = () => {
-          const currentVal = d.dataset.studentName || num;
+          const currentVal = d.dataset.studentName || memberNum;
           const newName = prompt("Enter student name:", currentVal);
           if (newName !== null && newName.trim() !== "") {
             d.dataset.studentName = newName.trim();
@@ -1532,7 +1549,7 @@
         currentTeamReps = final.map((d) => ({
           teamId: getTeamOfDesk(d),
           deskId: d.dataset.id,
-          name: d.innerText,
+          name: d.dataset.studentName || d.dataset.memberNum,
           isSeated: d.classList.contains("seated-down"),
         }));
         currentTeamReps.sort((a, b) => {
@@ -1609,6 +1626,11 @@
         const ct = document.getElementById("correctText");
         if (ct) ct.style.display = "block";
         document.getElementById("teamReturnBtn").disabled = false;
+
+        try {
+          sfxChosen.currentTime = 0;
+          sfxChosen.play();
+        } catch (e) {}
       }
 
       function renderTeamArena() {
@@ -1625,7 +1647,7 @@
           card.innerHTML = `
             <div class="trophy-space">🏆</div>
             <div class="fighter-label">Team ${rep.teamId}</div>
-            <div class="fighter-name">${rep.name}</div>
+            <div class="fighter-name">👤${rep.name}</div>
             <div class="score-pill">Points: <span>${teamScores[rep.teamId] || 0}</span></div>
             <div class="arena-pts-row">
               <button type="button" class="arena-pts-btn plus" title="Add point" onclick="adjustTeamPoints('${rep.teamId}', 1)">+</button>
