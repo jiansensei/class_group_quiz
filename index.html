@@ -239,6 +239,105 @@
         background: linear-gradient(135deg, #64748b, #475569) !important;
       }
 
+      /* Arena Discussion Controls */
+      .arena-discussion-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 6px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+      .arena-discussion-box span.disc-label {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .arena-disc-btn {
+        border: none;
+        border-radius: 8px;
+        padding: 6px 11px;
+        font-weight: 800;
+        font-family: inherit;
+        cursor: pointer;
+        color: #ffffff;
+        transition:
+          transform 0.15s,
+          filter 0.2s;
+      }
+      .arena-disc-btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+      }
+      .arena-disc-adj {
+        background: #475569;
+        font-size: 1rem;
+      }
+      .arena-disc-val {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 800;
+        color: #fbbf24;
+        min-width: 34px;
+        text-align: center;
+        font-size: 0.95rem;
+      }
+      .arena-disc-start {
+        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+        font-size: 0.85rem;
+      }
+
+      /* Discussion Overlay */
+      .discussion-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.95);
+        z-index: 9999;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        backdrop-filter: blur(10px);
+      }
+      .discussion-overlay.open {
+        display: flex;
+      }
+      .discussion-clock-icon {
+        font-size: 7rem;
+        margin-bottom: 10px;
+        animation: bounceClock 1s infinite alternate
+          cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      }
+      @keyframes bounceClock {
+        from {
+          transform: translateY(0) scale(1);
+        }
+        to {
+          transform: translateY(-10px) scale(1.05);
+        }
+      }
+      .discussion-title {
+        font-family: "Fredoka", sans-serif;
+        font-size: 3.2rem;
+        margin: 0 0 16px 0;
+        color: #f1f5f9;
+        letter-spacing: 1px;
+      }
+      .discussion-timer-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 5rem;
+        font-weight: 800;
+        color: #fbbf24;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 10px 40px;
+        border-radius: 20px;
+        border: 2px solid rgba(251, 191, 36, 0.4);
+        box-shadow: 0 0 40px rgba(251, 191, 36, 0.2);
+      }
+
       /* ============ TEAM BADGES & +/- CONTROLS ============ */
       .team-badge {
         display: none;
@@ -596,7 +695,7 @@
         flex-direction: column;
         z-index: 5000;
         height: 100vh;
-        overflow: hidden;
+        overflow: scroll;
         color: #f8fafc;
       }
       .modal-header {
@@ -608,6 +707,8 @@
         background: rgba(15, 23, 42, 0.55);
         backdrop-filter: blur(12px);
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        flex-wrap: wrap;
+        gap: 12px;
       }
       .modal-header h1 {
         font-size: 1.7rem;
@@ -619,7 +720,7 @@
       .modal-main-container {
         display: flex;
         flex: 1;
-        overflow: hidden;
+        overflow: scroll;
       }
       .modal-body {
         flex: 1;
@@ -875,13 +976,33 @@
         font-size: 0.8rem;
         font-weight: 800;
       }
-      .group-answer-input {
+
+      /* Group Answer Control UI */
+      .answer-wrapper {
         width: 100%;
-        padding: 9px 12px;
+        margin-top: 6px;
+      }
+      .answer-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+      }
+      .answer-btn-row {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+      }
+      .answer-btn-row .btn-ans-action {
+        flex: 1;
+      }
+      .group-answer-input {
+        flex: 1;
+        padding: 8px 10px;
         border: 2px solid #cbd5e1;
         border-radius: 10px;
         font-family: inherit;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
         font-weight: 700;
         color: #0f172a;
         background: #f8fafc;
@@ -892,6 +1013,60 @@
         border-color: #6366f1;
         background: #ffffff;
       }
+      .btn-ans-action {
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        cursor: pointer;
+        color: white;
+        transition:
+          transform 0.15s,
+          filter 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn-ans-action:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.08);
+      }
+      .btn-ans-submit {
+        background: linear-gradient(135deg, #10b981, #059669);
+      }
+      .btn-ans-reset {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+      }
+      .answer-display-group {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        background: #e2e8f0;
+        border: 2px solid #cbd5e1;
+        padding: 8px 12px;
+        border-radius: 10px;
+        width: 100%;
+      }
+      .submitted-answer-text {
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 1rem;
+        word-break: break-word;
+      }
+      .btn-ans-edit {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 1.1rem;
+        padding: 2px 6px;
+        border-radius: 6px;
+        transition: background 0.2s;
+      }
+      .btn-ans-edit:hover {
+        background: rgba(0, 0, 0, 0.08);
+      }
+
       .key-hint {
         margin-left: 6px;
         padding: 1px 7px;
@@ -1036,6 +1211,13 @@
     </style>
   </head>
   <body class="team-mode-on">
+    <!-- Discussion Overlay -->
+    <div class="discussion-overlay" id="discussionOverlay">
+      <div class="discussion-clock-icon">⏰</div>
+      <h1 class="discussion-title">It's discussion time</h1>
+      <div class="discussion-timer-num" id="discCountdown">15</div>
+    </div>
+
     <!-- image modal -->
     <div
       class="img-zoom-modal"
@@ -1055,6 +1237,7 @@
         <div class="img-zoom-caption" id="zoomedVocabCaption"></div>
       </div>
     </div>
+
     <div class="controls">
       <label>Slots <input type="number" id="slotCount" value="8" /></label>
       <label>Fill <input type="number" id="fillCount" value="8" /></label>
@@ -1117,7 +1300,32 @@
 
     <div class="modal" id="mingleModal">
       <div class="modal-header">
-        <h1>⚔️ Classroom Quiz Showdown</h1>
+        <h1>⚔️ Classroom Group Quiz</h1>
+        <div class="arena-discussion-box">
+          <span class="disc-label">⏱️ Discussion Time:</span>
+          <button
+            type="button"
+            class="arena-disc-btn arena-disc-adj"
+            onclick="adjustDiscussionTime(-5)"
+          >
+            -
+          </button>
+          <span class="arena-disc-val" id="discTimeDisplay">15s</span>
+          <button
+            type="button"
+            class="arena-disc-btn arena-disc-adj"
+            onclick="adjustDiscussionTime(5)"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            class="arena-disc-btn arena-disc-start"
+            onclick="startDiscussionTimer()"
+          >
+            Start
+          </button>
+        </div>
       </div>
       <div class="modal-main-container">
         <div class="modal-body">
@@ -1232,6 +1440,46 @@
         }
       }
 
+      /* ============ FEATURE 1: DISCUSSION TIMER LOGIC ============ */
+      let discussionSeconds = 15;
+      let discussionTimerId = null;
+
+      function adjustDiscussionTime(val) {
+        discussionSeconds = Math.max(5, discussionSeconds + val);
+        const display = document.getElementById("discTimeDisplay");
+        if (display) display.innerText = `${discussionSeconds}s`;
+      }
+
+      function startDiscussionTimer() {
+        const overlay = document.getElementById("discussionOverlay");
+        const countdownEl = document.getElementById("discCountdown");
+        let currentSec = discussionSeconds;
+
+        countdownEl.innerText = currentSec;
+        overlay.classList.add("open");
+
+        if (discussionTimerId) clearInterval(discussionTimerId);
+
+        try {
+          sfxStart.currentTime = 0;
+          sfxStart.play();
+        } catch (e) {}
+
+        discussionTimerId = setInterval(() => {
+          currentSec--;
+          if (currentSec <= 0) {
+            clearInterval(discussionTimerId);
+            overlay.classList.remove("open");
+            try {
+              sfxEnd.currentTime = 0;
+              sfxEnd.play();
+            } catch (e) {}
+          } else {
+            countdownEl.innerText = currentSec;
+          }
+        }, 1000);
+      }
+
       let nextNumber = 1,
         rouletteRunning = false,
         shuffleInterval,
@@ -1340,7 +1588,6 @@
         const newRow = document.createElement("div");
         newRow.className = "desk-row";
 
-        // DITO ANG BAGO: Magsisimula ulit sa 1 ang bilang sa bawat grupo!
         let memberNum = 1;
 
         for (let i = 0; i < slots; i++) {
@@ -1348,7 +1595,6 @@
           slot.className = "slot";
           if (i % 2 === 1 && i !== slots - 1) slot.style.marginRight = "30px";
           if (i < fill) {
-            // Ipapasa ang memberNum (1, 2, 3...) at teamId
             slot.appendChild(createDesk(memberNum++, teamId));
           }
           slot.addEventListener("dragover", (e) => e.preventDefault());
@@ -1408,9 +1654,7 @@
       function createDesk(memberNum, teamId = "") {
         const d = document.createElement("div");
         d.className = "desk";
-        // Unique ID sa system para sa tracking
         d.dataset.id = teamId ? `t${teamId}-m${memberNum}` : String(memberNum);
-        // Ang mismong number ng tao sa grupo (1, 2, 3...)
         d.dataset.memberNum = String(memberNum);
         d.dataset.studentName = String(memberNum);
         d.title = `Student ${memberNum}`;
@@ -1420,7 +1664,6 @@
         iconEl.className = "desk-icon";
         iconEl.innerText = "👤";
 
-        // Ipinapakita ang number 1, 2, 3... sa icon ng tao
         const numBadgeEl = document.createElement("span");
         numBadgeEl.className = "desk-num-badge";
         numBadgeEl.innerText = String(memberNum);
@@ -1469,7 +1712,6 @@
           allStanding.map((d) => String(d.dataset.id)),
         );
 
-        // Linisin ang mga IDs na wala na sa grupo
         Array.from(pickedSet).forEach((id) => {
           if (!standingIds.has(id)) pickedSet.delete(id);
         });
@@ -1478,7 +1720,6 @@
           (d) => !pickedSet.has(String(d.dataset.id)),
         );
 
-        // Kapag lahat ng estudyante sa grupo ay naselect na, i-reset para pwede ulit mapili
         if (available.length === 0 && allStanding.length > 0) {
           pickedSet.clear();
           available = [...allStanding];
@@ -1633,6 +1874,7 @@
         } catch (e) {}
       }
 
+      /* ============ FEATURE 2: SUBMIT, RESET, & EDIT ANSWER LOGIC ============ */
       function renderTeamArena() {
         const arena = document.getElementById("teamArena");
         arena.innerHTML = "";
@@ -1653,14 +1895,64 @@
               <button type="button" class="arena-pts-btn plus" title="Add point" onclick="adjustTeamPoints('${rep.teamId}', 1)">+</button>
               <button type="button" class="arena-pts-btn minus" title="Minus point" onclick="adjustTeamPoints('${rep.teamId}', -1)">-</button>
             </div>
-            <input
-              type="text"
-              class="group-answer-input"
-              placeholder="Enter group answer..."
-              onkeydown="if(event.key==='Enter'){ event.stopPropagation(); }"
-            />`;
+            
+            <div class="answer-wrapper">
+              <div class="answer-input-group">
+  <input
+    type="text"
+    class="group-answer-input"
+    placeholder="Enter group answer..."
+    onkeydown="if(event.key==='Enter'){ submitGroupAnswer(this); event.stopPropagation(); }"
+  />
+  <div class="answer-btn-row">
+    <button type="button" class="btn-ans-action btn-ans-submit" title="Submit Answer" onclick="submitGroupAnswer(this)">✓ Submit</button>
+    <button type="button" class="btn-ans-action btn-ans-reset" title="Reset Answer" onclick="resetGroupAnswer(this)">✕ Reset</button>
+  </div>
+</div>
+            
+              <div class="answer-display-group">
+                <span class="submitted-answer-text"></span>
+                <button type="button" class="btn-ans-edit" title="Edit Answer" onclick="editGroupAnswer(this)">✏️</button>
+              </div>
+            </div>`;
           arena.appendChild(card);
         });
+      }
+
+      function submitGroupAnswer(btn) {
+        const wrapper = btn.closest(".answer-wrapper");
+        const inputGroup = wrapper.querySelector(".answer-input-group");
+        const displayGroup = wrapper.querySelector(".answer-display-group");
+        const input = inputGroup.querySelector(".group-answer-input");
+        const textSpan = displayGroup.querySelector(".submitted-answer-text");
+
+        if (input.value.trim() !== "") {
+          textSpan.innerText = input.value.trim();
+          inputGroup.style.display = "none";
+          displayGroup.style.display = "flex";
+        }
+      }
+
+      function resetGroupAnswer(btn) {
+        const wrapper = btn.closest(".answer-wrapper");
+        const inputGroup = wrapper.querySelector(".answer-input-group");
+        const displayGroup = wrapper.querySelector(".answer-display-group");
+        const input = inputGroup.querySelector(".group-answer-input");
+        const textSpan = displayGroup.querySelector(".submitted-answer-text");
+
+        input.value = "";
+        textSpan.innerText = "";
+        inputGroup.style.display = "flex";
+        displayGroup.style.display = "none";
+      }
+
+      function editGroupAnswer(btn) {
+        const wrapper = btn.closest(".answer-wrapper");
+        const inputGroup = wrapper.querySelector(".answer-input-group");
+        const displayGroup = wrapper.querySelector(".answer-display-group");
+
+        inputGroup.style.display = "flex";
+        displayGroup.style.display = "none";
       }
 
       function resolveTeamDraw() {
@@ -1795,6 +2087,17 @@
       }
 
       document.addEventListener("keydown", (e) => {
+        const discOverlay = document.getElementById("discussionOverlay");
+        if (
+          e.key === "Escape" &&
+          discOverlay &&
+          discOverlay.classList.contains("open")
+        ) {
+          clearInterval(discussionTimerId);
+          discOverlay.classList.remove("open");
+          return;
+        }
+
         const modalOpen =
           document.getElementById("mingleModal").style.display === "flex";
         const activeTag = document.activeElement
@@ -2363,7 +2666,6 @@
         }
       });
 
-      // Capture-phase Escape handler so closing the enlarged image doesn't close the arena modal
       document.addEventListener(
         "keydown",
         (e) => {
